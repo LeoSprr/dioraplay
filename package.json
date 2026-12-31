@@ -1,0 +1,53 @@
+{
+  "name": "dioraplay",
+  "version": "0.1.0",
+  "description": "Paint a 2D tile map, raise it into a playable Three.js 3D diorama, stress-test it with 30 deterministic playtest bots and a heatmap, and export as a single offline HTML file.",
+  "type": "module",
+  "main": "dist/src/server.js",
+  "bin": {
+    "dioraplay": "dist/src/cli.js"
+  },
+  "files": [
+    "dist",
+    "src/web",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepare": "npm run build",
+    "test": "tsc && node --test dist/test/*.test.js",
+    "start": "node dist/src/cli.js"
+  },
+  "keywords": [
+    "threejs",
+    "level-editor",
+    "game-dev",
+    "playtesting",
+    "beta-testing",
+    "procedural",
+    "webgl",
+    "diorama",
+    "heatmap",
+    "local-first"
+  ],
+  "author": "Leo Sparr",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LeoSprr/dioraplay.git"
+  },
+  "homepage": "https://github.com/LeoSprr/dioraplay",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/three": "^0.172.0",
+    "typescript": "^5.7.2"
+  }
+}

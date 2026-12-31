@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>dioraplay — 2D Map to Playable 3D Diorama</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <span class="brand-name">dioraplay</span>
+        <span class="divider"></span>
+        <span id="level-name" class="level-title">Broken Crossing</span>
+        <span id="example-pill" class="example-pill">Example data</span>
+      </div>
+
+      <div class="mode-group">
+        <button id="btn-mode-2d" class="seg-btn active">2D Paint</button>
+        <button id="btn-mode-3d" class="seg-btn primary-cta">Make it 3D</button>
+        <button id="btn-play" class="seg-btn">Play</button>
+      </div>
+
+      <div class="action-group">
+        <select id="example-select" class="select-input" aria-label="Load example level"></select>
+        <button id="btn-export-html" class="btn primary">Export HTML</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="panel left-panel">
+        <section class="panel-section">
+          <div class="section-head">
+            <h3>Brush Palette</h3>
+            <div class="mini-actions">
+              <button id="btn-undo" class="icon-btn" title="Undo">Undo</button>
+              <button id="btn-redo" class="icon-btn" title="Redo">Redo</button>
+            </div>
+          </div>
+          <div id="palette-grid" class="palette-grid"></div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <h3>Import &amp; Save</h3>
+          </div>
+          <div class="btn-row">
+            <label class="btn file-btn">
+              Import JSON
+              <input id="input-json" type="file" accept=".json,application/json" hidden />
+            </label>
+            <label class="btn file-btn">
+              Import PNG
+              <input id="input-png" type="file" accept=".png,image/png" hidden />
+            </label>
+          </div>
+          <div class="btn-row" style="margin-top: 8px;">
+            <button id="btn-save-json" class="btn full">Save JSON</button>
+            <button id="btn-legend" class="btn full">PNG Legend</button>
+          </div>
+          <div id="legend-box" class="legend-box hidden"></div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <h3>Atmosphere</h3>
+          </div>
+          <div class="pill-row" id="theme-pills">
+            <button class="pill active" data-theme="forest">Forest</button>
+            <button class="pill" data-theme="desert">Desert</button>
+            <button class="pill" data-theme="snow">Snow</button>
+          </div>
+          <div class="slider-row">
+            <label for="time-slider">
+              <span>Day</span>
+              <span id="time-label">Morning</span>
+              <span>Night</span>
+            </label>
+            <input id="time-slider" type="range" min="0" max="1" step="0.01" value="0.2" />
+          </div>
+          <div class="pill-row" id="weather-pills">
+            <button class="pill active" data-weather="clear">Clear</button>
+            <button class="pill" data-weather="rain">Rain</button>
+            <button class="pill" data-weather="snow">Snow</button>
+          </div>
+        </section>
+      </aside>
+
+      <main class="stage-wrap">
+        <div id="stage-2d" class="stage-layer">
+          <canvas id="canvas-2d"></canvas>
+          <div class="stage-hint">Drag to paint tiles · Click "Make it 3D" to raise into a playable diorama</div>
+        </div>
+
+        <div id="stage-3d" class="stage-layer hidden">
+          <div id="three-mount" class="three-mount"></div>
+
+          <div id="play-hud" class="play-hud hidden">
+            <div class="hud-chip">Lives <strong id="hud-lives">3</strong></div>
+            <div class="hud-chip">Coins <strong id="hud-coins">0/0</strong></div>
+            <div class="hud-chip">Time <strong id="hud-time">0.0s</strong></div>
+            <button id="btn-restart-play" class="btn small">Restart</button>
+          </div>
+
+          <div id="play-banner" class="play-banner hidden">
+            <div class="play-banner-card">
+              <h2 id="play-banner-title">Level Complete</h2>
+              <p id="play-banner-body"></p>
+              <button id="btn-banner-retry" class="btn primary">Play Again</button>
+            </div>
+          </div>
+
+          <div id="stage-3d-hint" class="stage-hint">Click tiles to edit in 3D · Right-drag to orbit · Scroll to zoom</div>
+        </div>
+      </main>
+
+      <aside class="panel right-panel">
+        <section class="panel-section">
+          <div class="section-head">
+            <h3>Simulated Playtest</h3>
+            <span class="subtle-tag">30 bots · seeded</span>
+          </div>
+          <button id="btn-run-bots" class="btn primary full lg-btn">Run 30 playtesters</button>
+          <button id="btn-clear-heat" class="btn full" style="margin-top: 8px;">Clear Heatmap</button>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <h3>Playtest Results</h3>
+            <span id="delta-badge" class="delta-badge hidden"></span>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">Completion</span>
+              <strong id="stat-rate" class="stat-value">—</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Median Time</span>
+              <strong id="stat-median" class="stat-value">—</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Died / Stuck</span>
+              <strong id="stat-fail" class="stat-value">—</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Coins Avg</span>
+              <strong id="stat-coins" class="stat-value">—</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section grow">
+          <div class="section-head">
+            <h3>Top Trouble Spots</h3>
+          </div>
+          <div id="trouble-list" class="trouble-list">
+            <p class="empty-note">Run 30 playtesters to see where simulated bots get stuck or die.</p>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <button id="btn-copy-md" class="btn full">Copy Markdown Report</button>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
